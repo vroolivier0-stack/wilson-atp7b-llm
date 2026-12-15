@@ -1,81 +1,80 @@
-# Wilson ATP7B — assistant LLM local pour l'exploration des variants
-
-Outil qui rassemble, pour un variant du gène **ATP7B** (maladie de Wilson), les
-preuves disponibles dans les bases publiques, les traduit en un **portrait
-biologique lisible**, puis laisse un **LLM local** les relier en une synthèse
-courte dont **chaque affirmation cite sa source**.
-
-> Outil d'exploration de preuves destiné à la recherche et à l'enseignement.
-> **Ce n'est pas un dispositif médical** et il ne produit aucun diagnostic.
+# Wilson ATP7B — comprendre une mutation, sans rien inventer
 
 ![CI](https://github.com/vroolivier0-stack/wilson-atp7b-llm/actions/workflows/ci.yml/badge.svg)
 
-![Portrait du variant p.His1069Gln](docs/img/portrait_his1069gln.jpg)
+La **maladie de Wilson** vient de mutations du gène **ATP7B**, qui sert à évacuer le
+cuivre du foie. Il existe des centaines de mutations différentes, et les informations
+sur chacune sont éparpillées dans plusieurs bases de données scientifiques.
 
-## Ce que fait l'outil
+Cet outil les **rassemble en une seule fiche lisible**, en français, pour une mutation
+donnée. Un **assistant IA qui tourne sur l'ordinateur** peut ensuite résumer la fiche
+ou répondre à une question, **en citant ses sources et sans rien ajouter**.
 
-Pour un variant donné (ex. `p.His1069Gln`, le variant le plus fréquent en Europe),
-le dashboard affiche un portrait en cinq questions :
+> Outil d'exploration pour la recherche et l'enseignement. **Ce n'est pas un dispositif
+> médical** : il ne pose aucun diagnostic.
 
-1. **Que change la mutation ?** Masse, volume, polarité, scores de Grantham et BLOSUM62.
-2. **Où se situe-t-elle dans la protéine ?** Conservation (phyloP, ConSurf), domaine fonctionnel, fiabilité de la structure AlphaFold (pLDDT), potentiel électrostatique.
-3. **Quelles conséquences sont prédites ?** CADD, REVEL, SIFT, PolyPhen, signal d'épissage (SpliceAI, Pangolin).
-4. **Qu'observe-t-on chez l'humain ?** Fréquences gnomAD par population, classification ClinVar.
-5. **Que dit la littérature ?** Résumés PubMed chargés à la demande.
+![Fiche de la mutation p.His1069Gln](docs/img/portrait_his1069gln.jpg)
 
-Un assistant LLM peut ensuite **synthétiser le portrait** ou **répondre à une question**,
-uniquement à partir de ces preuves.
+## Ce que montre la fiche
 
-## Choix techniques
+Pour une mutation (ici **p.His1069Gln**, la plus fréquente en Europe), la fiche répond à cinq questions :
 
-- **Les faits sont déterministes, le LLM ne fait que les relier.** Tous les seuils
-  et interprétations (CADD, REVEL, pLDDT…) sont calculés par le code. Le LLM
-  reçoit un portrait déjà interprété et n'a pas le droit d'ajouter de connaissance extérieure.
-- **Citations vérifiées automatiquement.** Chaque phrase doit citer un identifiant de
-  preuve `[evidence_id]`. Une citation inventée, ou une synthèse sans aucune
-  citation alors que des preuves existaient, est déclarée invalide.
-- **LLM 100 % local, sans clé API.** Le modèle tourne avec [Ollama](https://ollama.com) :
-  aucune donnée ne quitte la machine et il n'y a aucun coût d'appel.
-- **Un modèle choisi sur des tests, pas a priori.** Sur les mêmes preuves,
-  `llama3.2` (3B) ignorait les citations malgré les consignes, alors que
-  `qwen2.5:7b` citait correctement ses sources sans en inventer. C'est ce dernier qui est retenu.
-- **Identité génomique avant tout.** Chaque variant est identifié par sa position
-  génomique (GRCh38), jamais par sa seule notation protéique. Un garde-fou sur
-  les rsID évite de confondre deux substitutions différentes à la même position.
-- **Affichage immédiat, LLM à la demande.** Le portrait s'affiche tout de suite ;
-  la synthèse n'est lancée que sur clic et s'affiche au fil de l'eau (streaming).
-- **Configuration contractuelle.** `configs/pipeline.yaml` est validé strictement :
-  une clé inconnue ou une référence biologique manquante arrête le démarrage.
+1. **Que change la mutation ?** L'acide aminé remplacé, sa taille, sa charge, sa polarité.
+2. **Où se situe-t-elle dans la protéine ?** La région touchée, et si cet endroit a été conservé au fil de l'évolution.
+3. **Quelles conséquences sont prédites ?** L'avis de plusieurs logiciels de prédiction.
+4. **Qu'observe-t-on chez l'humain ?** Combien de fois la mutation a été vue dans la population, et ce qu'en disent les laboratoires.
+5. **Que dit la littérature ?** Les résumés d'articles scientifiques, chargés à la demande.
 
-## Architecture
+![Position de la mutation dans la protéine](docs/img/position_his1069gln.jpg)
+
+![Observations chez l'humain et classification clinique](docs/img/humain_his1069gln.jpg)
+
+## Comment ça marche
 
 ```mermaid
 flowchart LR
-    S[ClinVar · gnomAD · UniProt<br/>ConSurf · AlphaFold · PubMed] --> I[Ingestion]
-    I --> N[Normalisation<br/>identité génomique]
-    N --> E[Preuves citables<br/>+ interprétation déterministe]
-    E --> A[API FastAPI]
-    A --> L[(Ollama<br/>qwen2.5:7b)]
-    A --> D[Dashboard Streamlit]
+    S[6 bases publiques<br/>ClinVar, gnomAD, UniProt,<br/>ConSurf, AlphaFold, PubMed] --> C[Le code rassemble<br/>et calcule]
+    C --> F[La fiche<br/>affichée]
+    C --> IA[L'assistant IA résume<br/>en citant ses sources]
 ```
 
-Trois conteneurs Docker : l'**API** (FastAPI, port 8000), le **dashboard**
-(Streamlit, port 8501) et un petit relais réseau vers Ollama, qui tourne sur la
-machine hôte. Détail des modules et des garde-fous : [`docs/architecture.md`](docs/architecture.md).
+1. **Le code fait tout le travail factuel.** Il lit les six bases, retrouve la mutation dans chacune et calcule toutes les valeurs. Rien n'est laissé à l'IA.
+2. **La fiche affiche ces faits**, avec la source de chacun.
+3. **L'assistant IA ne fait que relier les faits.** Il reçoit la fiche, et rien d'autre. Chaque phrase doit citer sa source, et le programme vérifie automatiquement qu'aucune source n'est inventée. Si l'information n'est pas dans la fiche, il doit répondre : « Information non disponible ».
 
-## Démarrage rapide
+L'IA est **qwen2.5:7b**, un modèle de langage qui tourne **directement sur l'ordinateur** grâce à [Ollama](https://ollama.com) : aucune donnée n'est envoyée sur Internet, et il n'y a aucun abonnement à payer.
 
-**Prérequis** : Docker, [Ollama](https://ollama.com) installé sur la machine hôte, et les
-données sources (voir [`data/README.md`](data/README.md)).
+Plus de détails techniques : [`docs/architecture.md`](docs/architecture.md).
+
+## L'assistant est-il fiable ? On l'a mesuré
+
+Un script pose automatiquement **30 questions** à l'IA, sur 10 mutations : la classification
+clinique, le nombre de fois où la mutation a été observée, et une question **piège** dont la
+réponse n'est pas dans la fiche (par exemple l'âge d'apparition des symptômes). Chaque réponse est
+corrigée automatiquement par des règles fixes.
+
+| | **qwen2.5:7b** (retenu) | llama3.2 |
+|---|---|---|
+| Réponses justes | **95 %** | 80 % |
+| Refuse de répondre aux questions pièges | **100 %** | 20 % |
+| Cite ses sources | **90 %** | 5 % |
+| Sources inventées | **0** | 0 |
+| Temps par réponse (ordinateur sans carte graphique) | 62 s | 33 s |
+
+**En clair** : llama3.2 est deux fois plus rapide, mais il répond 8 fois sur 10 à des questions
+dont la réponse n'est pas dans les données, et il ne cite presque jamais ses sources. Pour un outil
+de santé, c'est rédhibitoire. qwen2.5:7b est donc le modèle retenu.
+
+Méthode et détail question par question : [`benchmarks/`](benchmarks/README.md).
+
+## Lancer le projet
+
+Il faut **Docker**, **[Ollama](https://ollama.com)** et les fichiers de données publiques
+(où les télécharger : [`data/README.md`](data/README.md)).
 
 ```bash
-# 1. Télécharger le modèle (une seule fois)
-ollama pull qwen2.5:7b
-
-# 2. Placer les données dans ~/data/wilson_llm/raw/ (cf. data/README.md)
-
-# 3. Lancer l'application
-docker compose up -d --build
+ollama pull qwen2.5:7b          # télécharger le modèle d'IA (une seule fois)
+docker compose up -d --build    # lancer l'application
 ```
 
 Puis ouvrir **http://localhost:8501**.
@@ -83,52 +82,22 @@ Puis ouvrir **http://localhost:8501**.
 ## Tests
 
 ```bash
-python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt && pip install -e . --no-deps
-ruff check src tests scripts
 pytest -q
 ```
 
-Les tests unitaires (normalisation des variants, ingestion ClinVar, construction
-des preuves) n'ont besoin ni des données réelles ni d'Ollama. Ils sont lancés
-automatiquement par la CI GitHub Actions à chaque push.
-
-## Évaluation du LLM
-
-Un script pose automatiquement **30 questions** (10 variants × 3 types) à un ou
-plusieurs modèles et note chaque réponse avec des règles déterministes, sans LLM juge :
-
-- **citations valides** : chaque fait cite une preuve existante, aucune citation inventée ;
-- **justesse** : la classification ClinVar ou le nombre d'allèles gnomAD attendu figure dans la réponse ;
-- **refus corrects** : face à une question dont la réponse n'est pas dans les preuves, le modèle refuse au lieu d'inventer ;
-- **temps de réponse** par modèle.
-
-Méthode, commandes et résultats : [`benchmarks/`](benchmarks/README.md).
-
-## Changer de modèle
-
-Le modèle est un simple réglage de `configs/pipeline.yaml` :
-
-```yaml
-llm:
-  provider: ollama
-  model_name: qwen2.5:7b
-  temperature: 0.0
-```
-
-Sur un processeur sans carte graphique, `qwen2.5:7b` met environ **45 à 110 secondes**
-pour une synthèse complète. Un modèle plus petit est plus rapide mais doit être
-revalidé sur le respect des citations.
+Les tests vérifient la lecture des données, l'identification des mutations, la construction des
+fiches et les règles de correction de l'évaluation. Ils tournent automatiquement sur GitHub à chaque
+modification et n'ont besoin ni des données ni de l'IA.
 
 ## Limites
 
-- Corpus de démonstration : **72 variants** ATP7B issus de 76 fiches ClinVar curées.
-- Le potentiel électrostatique décrit la protéine **de référence** uniquement,
-  jamais l'effet du mutant.
-- La littérature se limite aux **résumés** PubMed, jamais au texte intégral.
-- Les prédictions in silico restent des prédictions, pas des mesures expérimentales.
-- Les données sources ne sont pas redistribuées : chacune garde ses propres conditions.
+- **72 mutations** étudiées, issues de 76 fiches ClinVar sélectionnées.
+- L'IA est **lente sans carte graphique** : environ une minute par réponse.
+- L'environnement électrique est calculé sur la protéine **normale**, pas sur la protéine mutée.
+- Seuls les **résumés** des articles sont lus, jamais l'article complet.
+- Les prédictions des logiciels restent des **prédictions**, pas des mesures en laboratoire.
 
 ## Licence
 
-Code sous licence [MIT](LICENSE). Les données externes restent soumises à leurs propres licences.
+Code sous licence [MIT](LICENSE). Les données publiques utilisées restent soumises à leurs propres conditions.
