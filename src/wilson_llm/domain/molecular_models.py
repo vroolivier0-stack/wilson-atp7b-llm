@@ -2,10 +2,8 @@
 
 from __future__ import annotations
 
-from datetime import date
-from enum import Enum
-from typing import Literal, Optional, Union
-from pydantic import BaseModel, Field, field_validator, model_validator
+from typing import Optional
+from pydantic import BaseModel, Field, model_validator
 from wilson_llm.domain.evidence_models import ClinVarEvidence, EvidenceItem, GnomadEvidence, StabilityEvidence, UniprotCuratedVariant
 from wilson_llm.domain.variant_models import VariantIdentity
 
@@ -87,8 +85,7 @@ class ResidueContext(BaseModel):
     (ex. "P35670, position 94, ref_aa=E" = glutamate E94) plutôt qu'un simple
     entier ambigu.
 
-    Décision électrostatique PRISE cette session (auparavant délibérément
-    différée, cf. historique du projet) : la grille APBS réelle (fichier DX,
+    Décision électrostatique : la grille APBS réelle (fichier DX,
     353x289x321 points, unité kT/e documentée dans le fichier lui-même) est
     extractible par coordonnée. Définition retenue : valeur du potentiel au
     Cα de la position -- choix simple et standard en biologie structurale

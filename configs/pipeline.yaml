@@ -26,18 +26,12 @@ reference:
 normalization:
   # Un VariantEvidence sans identité génomique résolue doit-il être rejeté ?
   # true = cohérent avec "l'identité canonique est génomique, jamais dérivée
-  # de la conséquence protéique" (cf. domain/models.py).
+  # de la conséquence protéique" (cf. domain/variant_models.py).
   require_genomic_key_for_variant_evidence: true
 
-evaluation:
-  benchmark_path: benchmarks/questions.jsonl
-  # Fraction du benchmark jamais utilisée pour itérer les prompts, réservée
-  # à l'évaluation finale (cf. risque Z-5 : sur-ajustement sur un petit set).
-  holdout_fraction: 0.2
-
 llm:
-  # Décision AA-5 révisée (session) : LLM LOCAL GRATUIT par défaut pour le
-  # MVP -- aucune clé API requise. Swappable sans casser le contrat :
+  # LLM LOCAL GRATUIT par défaut -- aucune clé API requise, aucune donnée
+  # ne quitte la machine. Remplaçable sans casser le contrat :
   # generation/provider.py expose un Protocol LLMProvider,
   # generation/synthesizer.py n'en dépend jamais directement.
   provider: ollama

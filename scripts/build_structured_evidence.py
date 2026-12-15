@@ -6,11 +6,10 @@ Orchestrateur de la BRANCHE STRUCTURÉE du projet :
 ClinVar -> gnomAD -> UniProt -> données structurales -> normalisation ->
 preuves structurées.
 
-ÉTAT ACTUEL : ClinVar + gnomAD sont chaînés jusqu'à la construction des
-EvidenceItem citables. UniProt, ConSurf, AlphaFold restent à intégrer dans
-CE MÊME fichier plus tard -- pas de script séparé par source (arborescence
-scripts/ figée : build_corpus.py, build_index.py,
-build_structured_evidence.py, run_evaluation.py, rien de plus).
+Ce script est un outil d'AUDIT en ligne de commande : il chaîne ClinVar et
+gnomAD jusqu'à la construction des EvidenceItem citables et affiche un
+rapport. L'application (API + dashboard) intègre en plus UniProt, ConSurf,
+AlphaFold et l'électrostatique via orchestration/pipeline_state.py.
 
 Chemins lus depuis des variables d'environnement dédiées -- jamais codés en
 dur :
@@ -59,11 +58,11 @@ CORPUS_PATH_ENV_VAR = "WILSON_CLINVAR_CORPUS_PATH"
 GNOMAD_PATH_ENV_VAR = "WILSON_GNOMAD_PATH"
 
 # Variant cible pour la démonstration du bundle détaillé (premier exemple
-# réel utilisé depuis le début de session).
+# réel utilisé pendant le développement).
 _DEMO_VARIATION_ID = "555609"  # p.Gly711Trp
 
-# Invariants attendus pour CE corpus curé (76 fichiers ClinVar ATP7B audités
-# en session) -- validation optionnelle uniquement, jamais une règle
+# Invariants attendus pour CE corpus curé (76 fichiers ClinVar ATP7B
+# audités) -- validation optionnelle uniquement, jamais une règle
 # générale du pipeline. Un autre corpus ClinVar produira d'autres nombres,
 # ce qui ne serait pas une erreur.
 
@@ -173,7 +172,7 @@ def main() -> None:
 
     # --- Evidence : ClinVar (72 identités) enrichies par gnomAD (nouveau) ---
     # Lignes BRUTES (pas les RawVariantCandidate de matching) nécessaires à
-    # evidence/builder.py : classification, review status, scores in silico,
+    # evidence/source_builder.py : classification, review status, scores in silico,
     # fréquences -- aucun de ces champs ne vit dans RawVariantCandidate.
     clinvar_raw_rows = []
     for path in iter_clinvar_files(corpus_path):
@@ -192,7 +191,7 @@ def main() -> None:
     print(f"  Identités avec VariantEvidence construite : {len(evidence_by_vid)}")
     print(f"  dont MATCHED côté gnomAD                   : {matched_gnomad}")
     print(f"  dont NOT_MATCHED_IN_CURRENT_DATASET         : {len(evidence_by_vid) - matched_gnomad}")
-    print(f"  (attendu pour ce corpus : 72 / 54 / 18)")
+    print("  (attendu pour ce corpus : 72 / 54 / 18)")
     print()
 
     # --- Bundle détaillé pour le variant de démonstration ---

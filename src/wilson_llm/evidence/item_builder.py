@@ -4,7 +4,6 @@ from __future__ import annotations
 
 from datetime import date
 from wilson_llm.domain import ConsequenceFlag, EvidenceGranularity, EvidenceItem, GnomadMatchStatus, IndependenceStatus, LiteratureAbstract, Provenance, ResidueContext, UniprotFeatureAnnotation, VariantEvidence
-from wilson_llm.ingestion.uniprot import select_uniprot_feature
 from wilson_llm.evidence.score_interpretation import interpret_conservation, interpret_insilico_scores, _interpret_consurf_grade, _interpret_plddt
 
 _CLINVAR_URL_TEMPLATE = 'https://www.ncbi.nlm.nih.gov/clinvar/variation/{variation_id}/'
@@ -109,7 +108,7 @@ def build_literature_evidence_items(variation_id: str, abstracts: dict[str, 'Lit
     ici, PAS CROSS_REFERENCED : le PMID a pu être découvert via UniProt,
     mais l'abstract est récupéré DIRECTEMENT depuis PubMed -- source
     primaire du contenu, indépendamment de la manière dont on a trouvé sa
-    référence (cf. directive de session : "les références croisées
+    référence (règle du projet : "les références croisées
     provenant d'UniProt ne doivent pas automatiquement être considérées
     comme des preuves indépendantes" -- ceci s'applique à la référence
     elle-même, pas au contenu une fois effectivement lu à la source).
@@ -146,12 +145,12 @@ def build_residue_evidence_items(variation_id: str, residue_context: ResidueCont
     """
     EvidenceItem pour le contexte du RÉSIDU (ConSurf, AlphaFold) -- fonction
     SÉPARÉE de build_evidence_items() car ResidueContext est joint par
-    POSITION protéique, pas par variant (cf. evidence/builder.py,
+    POSITION protéique, pas par variant (cf. evidence/residue_builder.py,
     build_residue_context()) : une même position peut en principe concerner
     plusieurs substitutions différentes. Provenance jamais mélangée avec
     ClinVar/gnomAD/UniProt (source="consurf"/"alphafold" dédiés).
     Granularité RESIDUE (pas VARIANT) -- dépend de la position seule, pas de
-    l'acide aminé muté précis (cf. domain/models.py, EvidenceGranularity).
+    l'acide aminé muté précis (cf. domain/variant_models.py, EvidenceGranularity).
     """
     if residue_context is None:
         return []

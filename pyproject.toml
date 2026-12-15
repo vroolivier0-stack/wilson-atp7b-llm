@@ -5,10 +5,10 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "wilson-llm"
 version = "0.1.0"
-description = "Synthèse de preuves ATP7B / maladie de Wilson — structured evidence groundée, puis LLM (portfolio IA Engineer)."
+description = "Synthèse de preuves sur les variants ATP7B (maladie de Wilson) : preuves structurées et déterministes, puis LLM local qui cite ses sources."
 readme = "README.md"
 requires-python = ">=3.10"
-# Licence du code à définir avant publication publique.
+license = { file = "LICENSE" }
 # Les données externes conservent leurs propres conditions de licence et de
 # redistribution et ne sont pas couvertes par la licence du code.
 
@@ -55,3 +55,9 @@ testpaths = ["tests"]
 [tool.ruff]
 line-length = 100
 target-version = "py310"
+
+[tool.ruff.lint]
+# Erreurs réelles (noms indéfinis, imports inutiles, syntaxe) ; la longueur
+# de ligne n'est pas imposée.
+select = ["E", "F", "W"]
+ignore = ["E501"]

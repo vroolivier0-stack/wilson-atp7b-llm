@@ -41,16 +41,13 @@ CE QUI N'EST PAS FAIT ICI (délibérément, même politique que ClinVar) :
 - Les filtres qualité (Filters - exomes/genomes/joint, colonnes réelles
   confirmées : PASS/NA/AC0) ne sont PAS appliqués au stade de l'ingestion.
   Ils restent disponibles dans les lignes brutes (read_gnomad_rows) pour une
-  interprétation ultérieure par evidence/builder.py, qui n'existe pas
-  encore -- décider de leur sémantique maintenant serait prématuré.
+  interprétation ultérieure par le package evidence/ -- leur sémantique
+  n'est pas décidée au stade de l'ingestion.
 - Les scores in silico (cadd, revel_max, spliceai_ds_max,
   pangolin_largest_ds, phylop, sift_max, polyphen_max) et les fréquences
   par population NE SONT PAS extraits ici : ce module ne produit que des
   RawVariantCandidate pour la normalisation, pas des GnomadEvidence. Ces
   colonnes restent accessibles dans les lignes brutes pour evidence/.
-  Note : `phylop` n'existe actuellement dans AUCUN champ de
-  domain/models.py.GnomadEvidence (contrat figé, non modifié ici) -- gap à
-  traiter au moment de construire evidence/builder.py, pas avant.
 
 Assembly : gnomAD v4.1.1 est GRCh38 par construction (convention gnomAD
 v4.x, pas de colonne d'assembly alternative dans ce fichier -- à la
@@ -67,7 +64,6 @@ from __future__ import annotations
 
 import csv
 import re
-from collections import Counter
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import NamedTuple

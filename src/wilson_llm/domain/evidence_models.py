@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 from datetime import date
-from enum import Enum
 from typing import Literal, Optional, Union
 from pydantic import BaseModel, Field, field_validator, model_validator
 from wilson_llm.domain.variant_models import ConsequenceFlag, EvidenceGranularity, GnomadMatchStatus, IndependenceStatus
@@ -126,7 +125,7 @@ class LiteratureAbstract(BaseModel):
     lu. Le PMID peut avoir été découvert via UniProt (cross-référencé),
     mais l'abstract lui-même est récupéré DIRECTEMENT depuis PubMed --
     source primaire pour le contenu, même si la découverte du PMID ne
-    l'était pas (cf. evidence/builder.py pour la distinction appliquée).
+    l'était pas (cf. evidence/item_builder.py pour la distinction appliquée).
     """
     pmid: str = Field(min_length=1)
     title: str = Field(min_length=1)

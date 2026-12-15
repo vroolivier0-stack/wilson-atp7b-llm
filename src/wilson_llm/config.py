@@ -1,5 +1,5 @@
 """
-src/config.py
+src/wilson_llm/config.py
 
 Chargement et validation centralisée de la configuration.
 
@@ -7,13 +7,12 @@ Deux sources, jamais mélangées :
 
 - variables d'environnement / .env (préfixées WILSON_) → tout ce qui dépend
   de LA MACHINE ou de l'environnement d'exécution : chemins, secrets, URL de
-  base de données. Correspond à .env.example (à tenir synchronisé — pas
-  encore rempli à ce stade du projet).
+  base de données. Correspond à .env.example (à tenir synchronisé).
 
 - configs/pipeline.yaml → tout ce qui est FONCTIONNEL, REPRODUCTIBLE et
   VERSIONNÉ : identifiants de référence biologiques utilisés pour les
   contrôles de cohérence (P35670, transcripts...), paramètres de
-  normalisation, paramètres d'évaluation, et choix de génération LLM
+  normalisation et choix de génération LLM
   (provider, modèle, température) — un choix reproductible à versionner,
   PAS une variable d'environnement.
 
@@ -27,17 +26,13 @@ Moteur de stockage : SQLite est VALIDÉ pour la V1 structured evidence à
 cette volumétrie (~76 variants curés, ~2051 lignes gnomAD) — ce n'est plus
 une question ouverte, contrairement à la version précédente de ce fichier.
 
-Provider/modèle LLM (section `llm` de pipeline.yaml) restent Optional : cette
-décision (AA-5) est encore ouverte, donc rien n'est codé en dur, mais le
-contrat existe déjà pour ne pas avoir à le retoucher plus tard. La clé API,
-elle, reste dans .env : ce n'est jamais un choix reproductible, c'est un secret.
-
-Dépendances non encore déclarées dans pyproject.toml (à faire au prochain
-fichier) : pydantic-settings, pyyaml.
+Provider/modèle LLM (section `llm` de pipeline.yaml) : versionnés dans la
+configuration pour que chaque synthèse soit reproductible. Une éventuelle clé
+API reste dans .env : ce n'est jamais un choix reproductible, c'est un secret.
 
 Ce module ne définit volontairement AUCUN paramètre de retrieval documentaire
-(embeddings, vector store, chunking...) : branche RAG différée, cf. décisions
-architecturales précédentes.
+(embeddings, vector store, chunking...) : la recherche documentaire (RAG) est
+hors du périmètre de cette version.
 """
 
 from __future__ import annotations
@@ -143,22 +138,14 @@ class NormalizationConfig(BaseModel):
     require_genomic_key_for_variant_evidence: bool = True
 
 
-class EvaluationConfig(BaseModel):
-    """Paramètres du benchmark structuré (mapping/couverture/citations)."""
-    model_config = ConfigDict(extra="forbid")
-
-    benchmark_path: Path = Path("benchmarks/questions.jsonl")
-    holdout_fraction: float = Field(default=0.2, ge=0.0, le=1.0)
-
-
 class LLMConfig(BaseModel):
     """
     Choix reproductibles de génération — versionnés, PAS environnementaux :
-    le même benchmark doit pouvoir dire précisément quel modèle a produit
-    les résultats. La clé API reste dans .env (WILSON_LLM_API_KEY).
+    chaque synthèse doit pouvoir dire précisément quel modèle l'a produite.
+    Une éventuelle clé API reste dans .env (WILSON_LLM_API_KEY).
 
-    Optionnel tant que le provider n'est pas choisi (décision AA-5 encore
-    ouverte) : rien n'est codé en dur, mais le contrat existe déjà.
+    Le provider et le modèle ne sont jamais codés en dur : ils se changent
+    dans pipeline.yaml sans toucher au code.
     """
     model_config = ConfigDict(extra="forbid")
 
@@ -177,7 +164,6 @@ class PipelineConfig(BaseModel):
 
     reference: ReferenceConfig
     normalization: NormalizationConfig = Field(default_factory=NormalizationConfig)
-    evaluation: EvaluationConfig = Field(default_factory=EvaluationConfig)
     llm: Optional[LLMConfig] = None
 
 

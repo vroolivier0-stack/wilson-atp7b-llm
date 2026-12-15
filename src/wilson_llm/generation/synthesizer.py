@@ -6,11 +6,8 @@ LLMProvider, puis valide les citations produites. C'est le point de
 jonction entre la branche structurée (evidence/) et la génération.
 
 SynthesisResult est un type LOCAL à ce module (même principe que
-RawVariantCandidate dans normalization/variants.py) : domain/models.py est
-figé et ne définit pas encore GroundedAnswer (contrat documentaire différé,
-cf. docstring de domain/models.py). SynthesisResult n'anticipe pas ce futur
-contrat -- c'est un type de travail propre à la branche structurée
-uniquement.
+RawVariantCandidate dans normalization/variant_types.py) : c'est un type de
+travail propre à la branche structurée, pas un modèle du domaine.
 
 Format des blocs de preuve dans le prompt : "[evidence_id] (type,
 source=...) = valeur", un par ligne -- volontairement simple et lisible,
@@ -44,8 +41,8 @@ def _format_scalar(value: object) -> str:
 def _format_value(value: object) -> str:
     """
     Formatage COMPACT pour réduire la taille du prompt envoyé au LLM (donc
-    le temps de préfill, cf. session -- latence réelle mesurée à ~110s pour
-    une synthèse complète). Remplace le repr Python par défaut (accolades,
+    le temps de lecture du prompt par le modèle -- latence mesurée jusqu'à
+    ~110s pour une synthèse complète sur CPU). Remplace le repr Python par défaut (accolades,
     guillemets systématiques, floats à pleine précision) par une notation
     clé=valeur dense, sans perte d'information significative pour la
     synthèse : on ne réduit ici que le bruit syntaxique, jamais le contenu.

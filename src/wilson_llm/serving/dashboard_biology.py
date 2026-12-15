@@ -39,7 +39,7 @@ def _render_identity(result: VariantAnalysisResult) -> None:
     if portrait is None:
         return
     wt, mutant, position = _identity_parts(result)
-    st.markdown(f"<div class='eyebrow'>PORTRAIT DU MUTANT</div>", unsafe_allow_html=True)
+    st.markdown("<div class='eyebrow'>PORTRAIT DU MUTANT</div>", unsafe_allow_html=True)
     st.title(f"ATP7B — {portrait.identity_label}")
     if wt and mutant:
         pos = f" · position {position}" if position else ""

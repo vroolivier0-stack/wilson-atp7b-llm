@@ -2,8 +2,8 @@
 
 from __future__ import annotations
 
-from wilson_llm.domain import EvidenceItem, GnomadEvidence, InfoPanel, PortraitSection, PredictorDisplay, SourceReference
-from wilson_llm.evidence.score_interpretation import ScoreDirection, interpret_insilico_scores
+from wilson_llm.domain import EvidenceItem, InfoPanel, PortraitSection, PredictorDisplay, SourceReference
+from wilson_llm.evidence.score_interpretation import ScoreDirection
 from wilson_llm.evidence.portrait_observations import _provenance_url
 
 _PREDICTOR_LABELS = {'cadd': 'Priorisation globale du potentiel délétère', 'revel': "Effet prédit d'une substitution faux-sens", 'sift': "Tolérance du remplacement d'acide aminé", 'polyphen': 'Impact potentiel sur structure/fonction'}

@@ -6,6 +6,7 @@ dans leurs modules métier respectifs.
 """
 from __future__ import annotations
 
+import logging
 from functools import lru_cache
 from typing import Any
 
@@ -16,6 +17,7 @@ from pydantic import BaseModel, Field
 from wilson_llm.config import get_settings
 from wilson_llm.domain import EvidenceItem
 from wilson_llm.generation.citations import validate_citations
+from wilson_llm.ingestion.uniprot_domains import UniprotDomainFetchError
 from wilson_llm.orchestration.pipeline_state import WilsonPipelineState, build_pipeline_state
 from wilson_llm.orchestration.synthesis import (
     fetch_functional_domains,
@@ -68,13 +70,28 @@ def get_pipeline_state() -> WilsonPipelineState:
     )
 
 
-@lru_cache(maxsize=1)
+logger = logging.getLogger(__name__)
+_functional_annotations: dict[int, list] | None = None
+
+
 def get_functional_annotations() -> dict[int, list]:
-    """Charge une seule fois les annotations fonctionnelles UniProt."""
+    """
+    Charge les annotations fonctionnelles UniProt une seule fois.
+
+    Seul un échec RÉSEAU ou de format (UniprotDomainFetchError) est toléré :
+    le portrait s'affiche alors sans annotation, l'échec est journalisé, et
+    le résultat vide n'est PAS mémorisé -- la requête suivante réessaie.
+    Toute autre exception est une erreur de code et doit remonter.
+    """
+    global _functional_annotations
+    if _functional_annotations is not None:
+        return _functional_annotations
     try:
-        return fetch_functional_domains()
-    except Exception:
+        _functional_annotations = fetch_functional_domains()
+    except UniprotDomainFetchError as exc:
+        logger.warning("Annotations fonctionnelles UniProt indisponibles : %s", exc)
         return {}
+    return _functional_annotations
 
 
 def _resolve_with_annotations(query: str):
