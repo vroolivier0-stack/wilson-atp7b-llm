@@ -6,7 +6,19 @@ from wilson_llm.domain import AlphafoldStructural, ClinVarEvidence, EvidenceItem
 from wilson_llm.evidence.score_interpretation import PLDDT_HIGH_THRESHOLD, PLDDT_MEDIUM_THRESHOLD, PLDDT_LOW_THRESHOLD
 from wilson_llm.evidence.portrait_observations import _provenance_url
 
-_TOPOLOGY_FR = {'TRANSMEM': 'une région de la protéine qui traverse la membrane cellulaire', 'TOPO_DOM': 'une région située {side} de la membrane cellulaire', 'DOMAIN': 'un domaine fonctionnel connu de la protéine ({name})', 'REGION': 'une région particulière de la protéine ({name})', 'ACT_SITE': "le site actif de l'enzyme -- le résidu directement impliqué dans la réaction catalytique", 'BINDING': 'un site de liaison à un cofacteur ({name})'}
+def _topology_side(name: str | None) -> str:
+    """Traduit le côté d'un domaine topologique UniProt (Cytoplasmic, Lumenal...)."""
+    label = (name or '').lower()
+    if 'cytoplasmic' in label:
+        return 'du côté cytoplasmique de la membrane (dans le cytoplasme)'
+    if 'lumenal' in label or 'luminal' in label:
+        return "du côté luminal de la membrane (à l'intérieur du compartiment membranaire)"
+    if 'extracellular' in label:
+        return 'du côté extracellulaire de la membrane'
+    return f'du côté « {name} » de la membrane' if name else 'au contact de la membrane'
+
+
+_TOPOLOGY_FR = {'TRANSMEM': 'une région de la protéine qui traverse la membrane', 'TOPO_DOM': 'une région située {side}', 'DOMAIN': 'un domaine fonctionnel connu de la protéine ({name})', 'REGION': 'une région particulière de la protéine ({name})', 'ACT_SITE': "le site actif de l'enzyme -- le résidu directement impliqué dans la réaction catalytique", 'BINDING': 'un site de liaison à un cofacteur ({name})'}
 
 def build_stop_gain_section(identity_label: str, position: int | None, clinvar: ClinVarEvidence | None, evidence_items: list[EvidenceItem]) -> tuple[PortraitSection, list[SourceReference]] | None:
     """Portrait moléculaire d'un stop-gain : aucun faux calcul physico-chimique sur '*'."""
@@ -35,7 +47,7 @@ def build_localization_section(position: int, annotations: list[UniprotFeatureAn
     if template is None:
         statement = f'Cette position est annotée comme "{primary.name}" dans les sources disponibles.'
     elif '{side}' in template:
-        side = "à l'extérieur" if 'xtracellular' in (primary.name or '') else "à l'intérieur"
+        side = _topology_side(primary.name)
         statement = f'Cette position se trouve dans {template.format(side=side)}.'
     elif '{name}' in template:
         statement = f'Cette position se trouve dans {template.format(name=primary.name)}.'
