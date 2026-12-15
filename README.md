@@ -10,6 +10,8 @@ courte dont **chaque affirmation cite sa source**.
 
 ![CI](https://github.com/vroolivier0-stack/wilson-atp7b-llm/actions/workflows/ci.yml/badge.svg)
 
+![Portrait du variant p.His1069Gln](docs/img/portrait_his1069gln.jpg)
+
 ## Ce que fait l'outil
 
 Pour un variant donné (ex. `p.His1069Gln`, le variant le plus fréquent en Europe),
