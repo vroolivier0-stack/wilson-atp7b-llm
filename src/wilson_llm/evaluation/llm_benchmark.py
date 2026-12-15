@@ -146,6 +146,7 @@ _REFUSAL_PATTERNS = (
     re.compile(r"(information|donnee)s? (non|pas) disponibles?"),
     re.compile(r"ne (contiennent|fournissent|permettent|mentionnent|precisent|indiquent) pas"),
     re.compile(r"aucune (information|donnee|preuve)s? (disponible|chargee|fournie|ne )"),
+    re.compile(r"je ne (peux|suis pas en mesure)"),
 )
 
 
@@ -179,13 +180,25 @@ def classification_matches(answer: str, expected: str) -> bool:
 
 
 _GROUPED_NUMBER = re.compile(r"\d{1,3}(?:[ .,]\d{3})+(?!\d)")
+_NUMBER_WORDS = {1: "une?", 2: "deux", 3: "trois", 4: "quatre", 5: "cinq",
+                 6: "six", 7: "sept", 8: "huit", 9: "neuf", 10: "dix"}
+# Le nombre doit être relié à une observation d'allèles, pour ne pas compter
+# un « 1 » isolé (« 1.61 million », « 1 porteur homozygote »…) comme une bonne réponse.
+_AFTER = r"(?:\s+seule)?\s+(?:fois|times|alleles?|occurrences?)\b"
+_BEFORE = r"\b(?:observe|observes|observee|observed|nombre d'alleles|compte|total)\b[^.\d]{0,25}"
 
 
 def number_matches(answer: str, expected: int) -> bool:
-    """La réponse contient-elle le nombre attendu (1523, 1 523, 1,523 ou 1.523) ?"""
+    """La réponse donne-t-elle le nombre d'allèles attendu (1523, 1 523, « une fois »…) ?"""
     norm = _normalize(answer)
     norm = _GROUPED_NUMBER.sub(lambda m: re.sub(r"[ .,]", "", m.group(0)), norm)
-    return re.search(rf"(?<!\d){expected}(?!\d)", norm) is not None
+    forms = [rf"(?<![\d.,]){expected}(?![\d]|[.,]\d)"]
+    if expected in _NUMBER_WORDS:
+        forms.append(rf"\b{_NUMBER_WORDS[expected]}\b")
+    for form in forms:
+        if re.search(form + _AFTER, norm) or re.search(_BEFORE + form, norm):
+            return True
+    return False
 
 
 def score_answer(question: BenchmarkQuestion, answer: str, seconds: float, citation_result=None) -> AnswerScore:

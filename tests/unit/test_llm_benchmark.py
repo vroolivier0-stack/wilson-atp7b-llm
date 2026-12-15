@@ -96,9 +96,22 @@ def test_classification_matching(answer, expected, ok):
     ("Observed 1,523 times.", True),
     ("Observé 15230 fois.", False),
     ("Fréquence de 1.61 million d'allèles.", False),
+    ("Nombre d'allèles observés : 1523 [gnomad:3848:frequency].", True),
 ])
 def test_number_matching(answer, ok):
     assert number_matches(answer, 1523) is ok
+
+
+@pytest.mark.parametrize(("answer", "ok"), [
+    ("Le variant a été observé 1 fois.", True),
+    ("Le variant n'a été observé qu'une seule fois.", True),
+    ("Observé 1 fois [gnomad:1:frequency].", True),
+    ("Observé 3 fois parmi environ 1.61 million d'allèles.", False),
+    ("1 porteur(s) avec deux copies du variant rapporté(s).", False),
+    ("Parmi environ 1.61 million d'allèles analysés.", False),
+])
+def test_small_numbers_need_an_allele_context(answer, ok):
+    assert number_matches(answer, 1) is ok
 
 
 # --- Notation complète ----------------------------------------------------
