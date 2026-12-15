@@ -19,15 +19,14 @@ class ScoreDirection(str, Enum):
     """
     Direction structurée d'une interprétation -- calculée EN MÊME TEMPS que
     le texte, à partir du MÊME seuil, jamais redéduite en cherchant des
-    mots-clés dans le texte produit (cf. bug de session : le mot "délétère"
+    mots-clés dans le texte produit (bug corrigé : le mot "délétère"
     apparaît dans le texte SIFT/PolyPhen même pour un résultat toléré/bénin,
     car il y décrit l'ÉCHELLE, pas le résultat pour ce variant -- une
     recherche de mots-clés produisait donc de faux positifs ET de faux
     négatifs, vérifié concrètement sur p.Gly711Trp).
 
     Noms délibérément NEUTRES (pas CONCERNING/REASSURING, jugés trop
-    connotés médicalement pour CADD/REVEL/SpliceAI, cf. correction de
-    session) -- décrivent la direction statistique du résultat, pas un
+    connotés médicalement pour CADD/REVEL/SpliceAI) -- décrivent la direction statistique du résultat, pas un
     jugement clinique.
     """
     FAVORS_EFFECT = 'favors_effect'
@@ -117,7 +116,7 @@ def interpret_conservation(gn: GnomadEvidence | None, consurf: ConsurfEvidence |
     phyloP et ConSurf mesurent tous deux l'importance évolutive d'une
     POSITION (indépendamment de la substitution précise qui s'y produit),
     pas l'effet prédit d'une substitution comme CADD/REVEL/SIFT/PolyPhen --
-    ne jamais les mélanger dans une même famille (cf. session).
+    ne jamais les mélanger dans une même famille.
 
     ConSurf rejoint maintenant cette fonction, comme prévu dès l'intégration
     de phyloP -- même forme de retour ({métrique: {"raw":..., "interpretation":...}}),
@@ -166,7 +165,7 @@ def interpret_structure(alphafold: AlphafoldStructural | None, electrostatic_pot
 
 def interpret_insilico_scores(gn: GnomadEvidence) -> dict[str, dict[str, float | str | None]]:
     """
-    Structure prête pour l'UI (orchestration/tools.py, serving/dashboard.py) :
+    Structure prête pour l'UI (serving/dashboard*.py) :
     {score: {"raw": valeur brute, "interpretation": texte ou None}}.
 
     SEULE source de vérité pour l'interprétation des scores in silico --

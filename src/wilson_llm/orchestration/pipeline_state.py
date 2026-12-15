@@ -53,9 +53,9 @@ class WilsonPipelineState:
     system_prompt: str
     # Exposés séparément (pas juste dans `provider`) pour que l'appelant
     # puisse construire une clé de cache de synthèse (query, provider_name,
-    # model_name) sans avoir à ré-interroger la config -- cf. session :
-    # éviter qu'un changement de modèle en cours de session ne restitue
-    # silencieusement une synthèse générée par un autre modèle.
+    # model_name) sans avoir à ré-interroger la config : un changement de
+    # modèle ne doit jamais restituer silencieusement une synthèse générée
+    # par un autre modèle.
     provider_name: str
     model_name: str
     # ConSurf/AlphaFold, joints par POSITION protéique (pas par variant) --
@@ -129,7 +129,7 @@ def build_pipeline_state(
 
     LIMITE DE PERFORMANCE CONNUE : l'extraction électrostatique lit le
     fichier DX en entier une fois (447 Mo mesurés sur le corpus réel,
-    ~28-30s mesurés en session pour l'ensemble des 1465 positions). Coût
+    ~28-30s mesurés pour l'ensemble des 1465 positions). Coût
     UNIQUE au démarrage du processus, pas par requête.
     """
     reference = settings.pipeline.reference

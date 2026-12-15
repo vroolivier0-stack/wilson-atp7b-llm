@@ -25,7 +25,7 @@ class ClinVarIngestionStats:
 def iter_clinvar_files(root: Path) -> Iterator[Path]:
     """
     Parcourt récursivement le corpus curé (organisé en sous-dossiers par
-    domaine structural, cf. captures d'écran de session) à la recherche des
+    domaine structural) à la recherche des
     fichiers clinvar_result*.txt.
     """
     yield from sorted(root.glob("**/clinvar_result*.txt"))

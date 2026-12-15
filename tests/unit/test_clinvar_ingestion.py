@@ -7,7 +7,7 @@ volontairement — tests unitaires isolés avant le premier test d'intégration
 sur le corpus réel.
 
 La ligne de base (BASE_VALUES) reprend EXACTEMENT l'enregistrement réel
-vérifié en session (VCV000555609, brin moins confirmé). Les variantes créées
+vérifié (VCV000555609, brin moins confirmé). Les variantes créées
 pour chaque scénario ne modifient que le(s) champ(s) pertinent(s) au test.
 """
 
@@ -37,7 +37,7 @@ COLUMNS = [
     "Oncogenicity date last evaluated", "Oncogenicity review status",
 ]
 
-# Enregistrement réel vérifié en session (VCV000555609) -- brin moins confirmé
+# Enregistrement réel vérifié (VCV000555609) -- brin moins confirmé
 # (c.2131G>T <-> NC_000013.11:51958534:C:A).
 BASE_VALUES = {
     "Name": "NM_000053.4(ATP7B):c.2131G>T (p.Gly711Trp)",
@@ -303,7 +303,7 @@ def test_non_grch38_assembly_fails_fast(tmp_path):
 
 def test_ragged_row_with_missing_trailing_columns_is_handled(tmp_path, reference):
     """
-    Reproduit le format réel observé en session : les colonnes vides de fin
+    Reproduit le format réel observé : les colonnes vides de fin
     de ligne (Somatic/Oncogenicity, ici toutes vides) sont tronquées plutôt
     que représentées par des tabulations vides.
     """

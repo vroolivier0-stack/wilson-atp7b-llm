@@ -9,8 +9,8 @@ from wilson_llm.domain.evidence_models import JSONValue
 class SourceReference(BaseModel):
     """
     UNE preuve résolue pour affichage humain -- jamais un evidence_id brut
-    affiché tel quel à l'utilisateur (cf. session : "je ne veux PAS que la
-    synthèse affiche des identifiants techniques"). evidence_id est
+    affiché tel quel à l'utilisateur (la synthèse n'affiche jamais
+    d'identifiants techniques). evidence_id est
     conservé en interne (validation de citations LLM, traçabilité niveau 3),
     jamais rendu directement dans l'UI principale.
     """
@@ -36,14 +36,14 @@ class InfoPanel(BaseModel):
 class PredictorDisplay(BaseModel):
     """
     UN prédicteur (protéique ou épissage), structuré pour un visuel (grille,
-    badges) -- corrige un bug bloquant de session : une liste de ces objets
+    badges) -- corrige un bug bloquant : une liste de ces objets
     était auparavant stockée comme list[dict] brut dans visual_data
     (dict[str, JSONValue]), rejetée par Pydantic car JSONValue est
     volontairement NON récursif (list[JSONPrimitive] n'autorise pas des
     dict comme éléments). direction est la valeur (str) de ScoreDirection
-    (cf. evidence/builder.py) -- stockée en str ici, PAS en important
-    l'Enum, pour que domain/models.py reste sans dépendance vers
-    evidence/builder.py (cf. docstring du module : aucune logique métier ici).
+    (cf. evidence/score_interpretation.py) -- stockée en str ici, PAS en
+    important l'Enum, pour que le package domain/ reste sans dépendance vers
+    evidence/ (cf. docstring du module : aucune logique métier ici).
     """
     key: str
     label: str
@@ -74,8 +74,8 @@ class PopulationDisplay(BaseModel):
 
 class PortraitSection(BaseModel):
     """
-    UNE section du niveau 2 (une question biologique, cf. wireframe verrouillé
-    en session : "Que change la mutation ?", "Cette position est-elle
+    UNE section du niveau 2 (une question biologique, cf. maquette
+    validée : "Que change la mutation ?", "Cette position est-elle
     conservée ?", etc.). `source_indices` pointe dans
     BiologicalPortrait.sources -- jamais une liste dupliquée par section,
     pour que la même source garde toujours le même numéro affiché sur toute
@@ -86,8 +86,8 @@ class PortraitSection(BaseModel):
     pLDDT) nécessaires à un futur visuel. Les structures plus complexes
     (LISTES d'objets, ex. les 4 prédicteurs ou les annotations couvrantes)
     utilisent les champs typés dédiés ci-dessous (`predictors`,
-    `functional_annotations`), PAS visual_data -- cf. bug bloquant de
-    session, JSONValue est volontairement non récursif et rejette
+    `functional_annotations`), PAS visual_data -- cf. bug bloquant
+    corrigé : JSONValue est volontairement non récursif et rejette
     list[dict].
     """
     section_id: str

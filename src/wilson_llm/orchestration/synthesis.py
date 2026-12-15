@@ -6,10 +6,10 @@ réseau à la demande (littérature, domaines UniProt). Prend un résultat
 DÉJÀ RÉSOLU (cf. variant_resolution.resolve_variant()) -- ne résout jamais
 un variant lui-même, ne reconstruit jamais l'état du pipeline.
 
-RÉSOLUTION / GÉNÉRATION SÉPARÉES (cf. session -- correction d'un problème
-de performance réel) : une fonction couplait auparavant la résolution
-déterministe ET l'appel LLM, empêchant le dashboard d'afficher quoi que ce
-soit avant la fin de la génération Qwen (45-110s mesurés en session).
+RÉSOLUTION / GÉNÉRATION SÉPARÉES (correction d'un problème de performance
+réel) : une fonction couplait auparavant la résolution déterministe ET
+l'appel LLM, empêchant le dashboard d'afficher quoi que ce soit avant la fin
+de la génération Qwen (45-110s mesurés sur CPU).
 Désormais la résolution (variant_resolution.py) est TOUJOURS séparée, et
 la génération (ce fichier) est appelée explicitement, à la demande (ex.
 clic sur un bouton), jamais automatiquement.
@@ -39,7 +39,7 @@ def _synthesis_label(result: VariantAnalysisResult) -> str:
 def generate_synthesis(state: WilsonPipelineState, result: VariantAnalysisResult) -> SynthesisResult:
     """
     SEULE fonction BLOQUANTE de ce module qui appelle le LLM (via
-    synthesize()) -- lente (45-110s mesurés en session selon le modèle
+    synthesize()) -- lente (45-110s mesurés sur CPU selon le modèle
     local). À appeler explicitement, jamais automatiquement pendant la
     résolution. `result` doit déjà être résolu sans erreur (cf.
     variant_resolution.resolve_variant()).
@@ -59,8 +59,8 @@ def generate_synthesis(state: WilsonPipelineState, result: VariantAnalysisResult
 def generate_synthesis_stream(state: WilsonPipelineState, result: VariantAnalysisResult):
     """
     Version STREAMING de generate_synthesis() -- yield des fragments de
-    texte au fur et à mesure de la génération (cf. session : corrige la
-    lenteur PERÇUE, pas le temps réel de génération, qui reste identique).
+    texte au fur et à mesure de la génération (corrige la lenteur PERÇUE,
+    pas le temps réel de génération, qui reste identique).
     Destinée à st.write_stream() côté dashboard.
 
     IMPORTANT : ce générateur NE VALIDE AUCUNE CITATION. La validation
@@ -139,7 +139,7 @@ def fetch_functional_domains(uniprot_accession: str = "P35670") -> dict[int, lis
     utilisé, cf. ingestion/uniprot.py) -- À LA DEMANDE, une fois par
     session (résultat réutilisable pour tous les variants, ces annotations
     ne dépendent pas d'un variant précis). Schéma confirmé sur une vraie
-    réponse réelle pour P35670 cette session (6 domaines HMA, topologie
+    réponse de l'API pour P35670 (6 domaines HMA, topologie
     complète, site actif, sites de liaison Cu(+)/Mg(2+) -- cf.
     ingestion/uniprot.py pour le détail).
 

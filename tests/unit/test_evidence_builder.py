@@ -1,7 +1,7 @@
 
 
 def test_population_observations_keep_all_ten_groups_explicitly():
-    from wilson_llm.evidence.builder import _build_gnomad_evidence
+    from wilson_llm.evidence.source_builder import _build_gnomad_evidence
 
     row = {
         "Allele Frequency": "0.000001",

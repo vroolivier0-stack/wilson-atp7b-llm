@@ -2,13 +2,13 @@
 
 from __future__ import annotations
 
-from wilson_llm.domain import EvidenceItem, GnomadEvidence, GnomadMatchStatus, InfoPanel, PhysicochemicalChange, PortraitSection, ResidueContext, SourceReference
+from wilson_llm.domain import ConsurfEvidence, EvidenceItem, GnomadEvidence, GnomadMatchStatus, InfoPanel, PhysicochemicalChange, PortraitSection, SourceReference
 from wilson_llm.evidence.score_interpretation import CONSURF_HIGH_GRADE_THRESHOLD, PHYLOP_CONSERVED_THRESHOLD
 from wilson_llm.evidence.portrait_observations import _provenance_url
 
 _AA_FRENCH_NAME = {'Ala': 'Alanine', 'Arg': 'Arginine', 'Asn': 'Asparagine', 'Asp': 'Acide aspartique', 'Cys': 'Cystéine', 'Gln': 'Glutamine', 'Glu': 'Acide glutamique', 'Gly': 'Glycine', 'His': 'Histidine', 'Ile': 'Isoleucine', 'Leu': 'Leucine', 'Lys': 'Lysine', 'Met': 'Méthionine', 'Phe': 'Phénylalanine', 'Pro': 'Proline', 'Ser': 'Sérine', 'Thr': 'Thréonine', 'Trp': 'Tryptophane', 'Tyr': 'Tyrosine', 'Val': 'Valine'}
 
-_POLARITY_FR = {'apolaire': 'apolaire', 'polaire non chargé': 'polaire non chargée', 'chargé positif': 'chargée positivement', 'chargé négatif': 'chargée négativement'}
+_POLARITY_FR = {'apolaire': 'apolaire', 'polaire non chargé': 'polaire non chargée', 'chargé positif': 'chargée positivement', 'chargé négatif': 'chargée négativement', 'basique (faiblement chargé)': 'basique, faiblement chargée à pH physiologique'}
 
 def build_conservation_section(gnomad: GnomadEvidence | None, consurf: ConsurfEvidence | None, evidence_items: list[EvidenceItem]) -> tuple[PortraitSection, list[SourceReference]] | None:
     phylop = gnomad.phylop if gnomad and gnomad.status == GnomadMatchStatus.MATCHED else None

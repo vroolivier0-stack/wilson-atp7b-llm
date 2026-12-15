@@ -26,7 +26,7 @@ par l'outil lui-même en tête de fichier) :
 Jointure avec le reste du pipeline : par POSITION protéique (P35670), pas
 par variant -- un même ConsurfEvidence s'applique à toute substitution à
 cette position, indépendamment de l'acide aminé mutant. Cohérent avec
-ResidueContext (domain/models.py), qui n'a jamais été peuplé jusqu'ici.
+ResidueContext (domain/molecular_models.py).
 """
 
 from __future__ import annotations

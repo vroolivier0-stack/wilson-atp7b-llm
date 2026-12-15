@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from wilson_llm.domain import BiologicalPortrait, EssentialRow, EvidenceItem, LiteratureAbstract, PhysicochemicalChange, ResidueContext, UniprotCuratedVariant, UniprotFeatureAnnotation, VariantEvidence, VariantIdentity
+from wilson_llm.domain import BiologicalPortrait, EssentialRow, EvidenceItem, PortraitSection, ResidueContext, SourceReference, UniprotFeatureAnnotation, VariantEvidence
 from wilson_llm.evidence.portrait_observations import build_clinical_section, build_population_section
 from wilson_llm.evidence.portrait_literature import build_literature_section
 from wilson_llm.evidence.portrait_biochemistry import build_conservation_section, build_physicochemistry_section

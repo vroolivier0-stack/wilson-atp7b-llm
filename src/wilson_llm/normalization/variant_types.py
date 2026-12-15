@@ -20,7 +20,7 @@ class RawVariantCandidate(BaseModel):
     """
     Représentation minimale d'un enregistrement source, TELLE QUE INGESTION
     DOIT LA PRODUIRE. Ni parsing de fichier ni jointure ici : contrat
-    d'entrée de la normalisation, distinct d'EvidenceItem (domain/models.py).
+    d'entrée de la normalisation, distinct d'EvidenceItem (domain/evidence_models.py).
     """
     source: str = Field(min_length=1)
     source_record_id: str = Field(min_length=1)

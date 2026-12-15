@@ -5,7 +5,7 @@ Récupère de VRAIS résumés PubMed via l'API NCBI E-utilities (efetch,
 db=pubmed) -- pas un simple décompte de PMID (cf. UniProt), le contenu
 réel de l'abstract.
 
-VALIDÉ EN SESSION (fetch réel effectué, pas une supposition) :
+VALIDÉ SUR UN APPEL RÉEL (pas une supposition) :
   https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=11748933,11700088&retmode=xml
 a retourné un XML PubmedArticleSet réel, dont le schéma exact (confirmé par
 lecture directe de la réponse) est repris ci-dessous : PubmedArticleSet >
@@ -13,13 +13,9 @@ PubmedArticle > MedlineCitation > Article > ArticleTitle / Abstract >
 AbstractText, AuthorList > Author > LastName, Journal > Title,
 JournalIssue > PubDate > Year.
 
-LIMITE HONNÊTE : ce module n'a PAS pu être exécuté dans mon environnement
-(bash_tool n'a pas d'accès réseau, cf. configuration). Le parsing XML
-ci-dessous est écrit contre le VRAI schéma observé via un fetch direct
-(outil web_fetch, pas bash) sur un exemple de la documentation officielle
-NCBI -- pas contre le schéma spécifique des PMID de ce projet, jamais
-testés un par un. À vérifier réellement à la première exécution côté
-utilisateur.
+LIMITE CONNUE : le parsing XML ci-dessous est écrit contre le schéma réel
+observé sur un exemple de la documentation officielle NCBI. Il n'est pas
+couvert par les tests unitaires, qui n'appellent jamais le réseau.
 
 CONTENU RÉCUPÉRÉ : UNIQUEMENT l'abstract structuré (balise AbstractText).
 JAMAIS le texte intégral -- PubMed/E-utilities ne le fournit pas, et ce
@@ -27,11 +23,11 @@ système ne prétend jamais avoir lu davantage que ce qui est réellement
 récupéré (cf. LiteratureAbstract.content_type, toujours "abstract").
 
 VOLUME : PAS conçu pour pré-charger tous les PMID de tous les variants au
-démarrage (un seul variant peut porter jusqu'à 88 PMID réels, cf. session
+démarrage (un seul variant peut porter jusqu'à 88 PMID réels
 -- multiplié par 66 variants, plusieurs milliers d'appels, impraticable et
 contraire aux limites de taux NCBI ~3 req/s sans clé API). Conçu pour un
 appel À LA DEMANDE, sur une liste de PMID déjà connue pour UN variant,
-avec une limite explicite (cf. orchestration/tools.py,
+avec une limite explicite (cf. orchestration/synthesis.py,
 fetch_literature_for_variant()) plutôt qu'une tentative de tout récupérer.
 
 RATE LIMIT NCBI : ~3 requêtes/seconde sans clé API (documenté par NCBI).
@@ -60,8 +56,8 @@ class LiteratureFetchError(RuntimeError):
 
 def _parse_pubmed_xml(xml_text: str, retrieved_at: date) -> dict[str, LiteratureAbstract]:
     """
-    Parse un PubmedArticleSet réel (schéma confirmé par fetch direct en
-    session, cf. docstring du module). Un article sans AbstractText
+    Parse un PubmedArticleSet réel (schéma confirmé par un appel réel,
+    cf. docstring du module). Un article sans AbstractText
     structuré donne abstract_text=None -- jamais une chaîne vide inventée.
     """
     root = ET.fromstring(xml_text)
@@ -117,7 +113,7 @@ def fetch_pubmed_abstracts(pmids: list[str]) -> dict[str, LiteratureAbstract]:
     ancien pour avoir un abstract structuré).
 
     NON TESTÉ EN CONDITIONS RÉELLES DE CHARGE (plusieurs lots, vrai volume)
-    -- cf. limite honnête en tête de module.
+    -- cf. limite connue en tête de module.
     """
     if not pmids:
         return {}

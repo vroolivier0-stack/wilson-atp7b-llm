@@ -1,9 +1,20 @@
 """Récupération des domaines fonctionnels UniProt et conversion en annotations."""
 from __future__ import annotations
+
 import json
-import urllib.error
-import urllib.request
+from urllib.request import Request, urlopen
+
 from wilson_llm.domain import UniprotFeatureAnnotation
+
+_PROTEINS_API_FEATURES_URL = "https://www.ebi.ac.uk/proteins/api/features/{accession}"
+
+# Types de features UniProt considérés comme "fonctionnels" pour le
+# portrait -- exclut délibérément des types purement structuraux déjà
+# couverts par AlphaFold/ConSurf (ex. "HELIX", "STRAND", "TURN").
+_FUNCTIONAL_FEATURE_TYPES = {
+    "DOMAIN", "REGION", "TOPO_DOM", "TRANSMEM", "ACT_SITE",
+    "BINDING", "METAL", "MOTIF", "SITE",
+}
 
 class UniprotDomainFetchError(RuntimeError):
     """Échec de récupération ou de parsing des domaines -- jamais absorbé silencieusement."""
@@ -14,13 +25,8 @@ def fetch_uniprot_domains(accession: str) -> list[dict]:
     l'accession donnée, via l'EBI Proteins API. Retourne la liste brute de
     features JSON telles que reçues -- transformation vers
     UniprotFeatureAnnotation faite séparément par build_feature_annotations().
-
-    NON TESTÉ EN CONDITIONS RÉELLES POUR P35670 (cf. docstring de section
-    ci-dessus) -- à vérifier à la première exécution.
+    Schéma de réponse documenté dans ingestion/uniprot.py.
     """
-    import json
-    from urllib.request import Request, urlopen
-
     url = _PROTEINS_API_FEATURES_URL.format(accession=accession)
     request = Request(url, headers={"Accept": "application/json"})
 
@@ -37,7 +43,7 @@ def fetch_uniprot_domains(accession: str) -> list[dict]:
         raise UniprotDomainFetchError(
             f"Réponse inattendue de l'EBI Proteins API pour {accession} -- "
             f"clé 'features' absente. Schéma probablement différent de celui "
-            f"documenté (jamais vérifié pour cet accession précis, cf. docstring)."
+            f"documenté dans ingestion/uniprot.py."
         )
     return features
 
@@ -46,7 +52,7 @@ def build_feature_annotations(raw_features: list[dict]) -> list[UniprotFeatureAn
     Convertit les features brutes EBI Proteins API en UniprotFeatureAnnotation,
     filtrées aux types fonctionnels pertinents (_FUNCTIONAL_FEATURE_TYPES).
 
-    SCHÉMA CONFIRMÉ (session -- vraie réponse obtenue et inspectée pour
+    SCHÉMA CONFIRMÉ (vraie réponse obtenue et inspectée pour
     P35670, plus plusieurs recherches infructueuses) : begin/end sont des
     champs STRING DIRECTS sur l'objet feature (ex. {"type": "DOMAIN",
     "begin": "58", "end": "124"}), PAS imbriqués sous "location" comme

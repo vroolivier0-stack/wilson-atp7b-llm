@@ -26,8 +26,7 @@ REQUIRED_COLUMNS = {
     "Variant type",
 }
 
-# En-tête COMPLET vérifié empiriquement sur un enregistrement réel (cf.
-# échanges de session) -- conservé pour documentation/traçabilité
+# En-tête COMPLET vérifié empiriquement sur un enregistrement réel -- conservé pour documentation/traçabilité
 # uniquement. La validation programmatique n'utilise que REQUIRED_COLUMNS.
 VERIFIED_FULL_HEADER_EXAMPLE = [
     "Name", "Gene(s)", "Protein change", "Condition(s)", "Accession",

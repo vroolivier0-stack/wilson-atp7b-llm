@@ -30,7 +30,7 @@ from __future__ import annotations
 import pytest
 
 from wilson_llm.config import ReferenceConfig
-from wilson_llm.domain.models import ConsistencyStatus, ResolutionStatus
+from wilson_llm.domain.variant_models import ConsistencyStatus, ResolutionStatus
 from wilson_llm.normalization.variants import (
     RawVariantCandidate,
     VariantResolutionError,

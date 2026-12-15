@@ -19,10 +19,9 @@ valeur de la preuve citée (vérification sémantique, hors périmètre ici) --
 seulement si l'identifiant cité existe dans le bundle. Une extension future
 pourrait vérifier la correspondance sémantique, mais ce n'est pas fait ici.
 
-CORRECTION (session, premier test réel) : une synthèse SANS AUCUNE citation
-alors que des EvidenceItem étaient disponibles doit être considérée
-INVALIDE -- constaté concrètement sur un premier essai réel (llama3.2 local,
-4 preuves fournies, 0 citation produite). `has_fabricated_citations=False`
+Règle ajoutée après un premier essai réel : une synthèse SANS AUCUNE
+citation alors que des EvidenceItem étaient disponibles est INVALIDE
+(llama3.2 local : 4 preuves fournies, 0 citation produite). `has_fabricated_citations=False`
 seul est trompeur dans ce cas : ça dit "rien d'inventé", pas "correctement
 sourcé". Distinction conservée : si AUCUNE preuve n'était disponible
 (evidence_items vide), l'absence de citation reste légitime (réponse
@@ -38,7 +37,7 @@ from dataclasses import dataclass, field
 from wilson_llm.domain import EvidenceItem
 
 # Un evidence_id est de la forme "source:variation_id:aspect" -- alphanumérique,
-# ':', '.', '_', '-' uniquement (cf. convention établie dans evidence/builder.py).
+# ':', '.', '_', '-' uniquement (cf. convention établie dans evidence/item_builder.py).
 _CITATION_PATTERN = re.compile(r"\[([A-Za-z0-9_.:\-]+)\]")
 
 

@@ -6,13 +6,13 @@ pLDDT ET l'environnement structural local par position protéique, plus
 l'extraction du contexte électrostatique depuis la grille APBS réelle
 (5a4dqywn-pot.dx, 447 Mo, même structure de référence).
 
---- pLDDT (déjà validé plus tôt en session) ---
+--- pLDDT ---
 Convention AlphaFold STANDARD, documentée : le pLDDT (score de confiance du
 modèle, 0-100) est stocké dans la colonne B-factor du PDB (positions
 61-66), identique pour tous les atomes d'un même résidu -- vérifié : 0
 incohérence intra-résidu sur les 1465 positions du fichier réel.
 
---- Voisinage structural local (NOUVEAU, session) ---
+--- Voisinage structural local ---
 local_contact_count : nombre de Cα d'AUTRES résidus dans un rayon de 8 Å du
 Cα de la position -- proxy géométrique SIMPLE de densité de tassement
 local, PAS un calcul de SASA (surface accessible au solvant) rigoureux, qui
@@ -22,8 +22,8 @@ structurale pour ce type de mesure), pas une constante universelle.
 Vérifié sur le fichier réel : calcul complet (1465x1465 paires) en 0.7s,
 Gly711 = 11 voisins (cohérent avec son classement "enfoui" par ConSurf).
 
---- Électrostatique APBS (NOUVEAU, session) ---
-Fichier DX audité en détail cette session (jamais ouvert avant) :
+--- Électrostatique APBS ---
+Fichier DX audité en détail :
 - format OpenDX standard, grille 353x289x321 = 32 747 457 points
 - unité POTENTIAL (kT/e), documentée dans l'en-tête du fichier lui-même
 - repère spatial identique au PDB/PQR (mêmes coordonnées atomiques
@@ -31,13 +31,13 @@ Fichier DX audité en détail cette session (jamais ouvert avant) :
 - origine et pas de grille lus directement dans l'en-tête, jamais supposés
 
 Définition retenue : potentiel au Cα de la position (choix documenté dans
-domain/models.py, ResidueContext). Extraction en UN SEUL passage streamé
-sur le fichier (447 Mo, ~28s mesurés en session) pour TOUTES les positions
+domain/molecular_models.py, ResidueContext). Extraction en UN SEUL passage streamé
+sur le fichier (447 Mo, ~28s mesurés) pour TOUTES les positions
 demandées simultanément -- jamais un passage par position (qui coûterait
 32747457 * 72 lectures, totalement impraticable). Le fichier n'est jamais
 chargé entièrement en mémoire.
 
-IMPORTANT, répété ici comme dans domain/models.py : cette grille décrit la
+IMPORTANT, répété ici comme dans domain/molecular_models.py : cette grille décrit la
 structure de RÉFÉRENCE (wild-type) uniquement -- un seul calcul APBS, pas
 de comparaison WT/mutant. Ne jamais présenter ce potentiel comme l'effet
 électrostatique de la substitution.
@@ -179,7 +179,7 @@ def parse_electrostatic_potential(
     """
     Extrait le potentiel électrostatique (kT/e) au Cα de chaque position
     demandée, depuis la grille DX réelle -- UN SEUL passage streamé sur le
-    fichier entier (447 Mo, ~28s mesurés en session pour un passage complet),
+    fichier entier (447 Mo, ~28s mesurés pour un passage complet),
     jamais chargé intégralement en mémoire.
 
     positions=None (défaut) : extrait pour TOUTES les positions de
@@ -189,7 +189,7 @@ def parse_electrostatic_potential(
     aucune raison de se limiter aux positions déjà connues d'un corpus
     variant précis.
 
-    Référentiel spatial IDENTIQUE au PDB/PQR (vérifié en session : mêmes
+    Référentiel spatial IDENTIQUE au PDB/PQR (vérifié : mêmes
     coordonnées atomiques exactes) -- aucune conversion de repère nécessaire.
     """
     target_positions = positions if positions is not None else set(ca_coords.keys())
@@ -202,7 +202,7 @@ def parse_electrostatic_potential(
         if not counts_match or not origin_match:
             raise StructureParsingError(
                 f"{dx_path} : en-tête DX inattendu -- 'counts'/'origin' introuvables sur les lignes "
-                f"attendues. Format probablement différent de celui vérifié en session."
+                f"attendues. Format probablement différent de celui attendu."
             )
         nx, ny, nz = map(int, counts_match.groups())
         origin = tuple(map(float, origin_match.groups()))

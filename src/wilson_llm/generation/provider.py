@@ -3,13 +3,12 @@ src/wilson_llm/generation/provider.py
 
 Abstraction du provider LLM (Protocol) + implémentations concrètes.
 
-DÉCISION RÉVISÉE (session) : la V1 initiale imposait Anthropic, donc une
-clé API payante obligatoire, pour le fonctionnement normal du MVP. C'est
-refusé -- le MVP doit fonctionner avec un LLM LOCAL GRATUIT, sans
-WILSON_LLM_API_KEY. Provider par défaut désormais : Ollama.
+Choix d'architecture : le projet fonctionne avec un LLM LOCAL GRATUIT, sans
+clé API (WILSON_LLM_API_KEY inutile). Provider par défaut : Ollama. Aucune
+donnée ne quitte la machine.
 
-STREAMING AJOUTÉ (session -- correction de la lenteur PERÇUE, pas de la
-lenteur réelle) : qwen2.5:7b sur CPU met 45-110s à produire une synthèse
+STREAMING (corrige la lenteur PERÇUE, pas la lenteur réelle) : qwen2.5:7b
+sur CPU met 45-110s à produire une synthèse
 complète -- ce temps ne change pas avec le streaming. Ce qui change : le
 texte apparaît progressivement au lieu d'un écran figé sur un simple
 spinner pendant toute la durée. `generate_stream()` yield des fragments de
@@ -20,21 +19,17 @@ qui a besoin du texte complet d'un coup (ex. usage hors interface).
 LLMProvider n'est plus un Protocol à une seule méthode -- deux désormais
 (`generate`, `generate_stream`), mais reste minimal et sans dépendance à une
 implémentation concrète : generation/synthesizer.py et
-orchestration/tools.py n'importent jamais AnthropicProvider ni
+orchestration/ n'importent jamais AnthropicProvider ni
 OllamaProvider directement.
 
 AnthropicProvider est CONSERVÉ, pas supprimé -- toujours disponible comme
-alternative si l'utilisateur préfère un provider payant plus capable, mais
+alternative pour qui préfère un provider payant plus capable, mais
 n'est plus le choix par défaut de pipeline.yaml et sa dépendance reste
 optionnelle dans pyproject.toml (extra "anthropic", pas installée par défaut).
 
-LIMITE HONNÊTE : ni `generate()` ni `generate_stream()` n'ont pu être
-testés avec un vrai appel Ollama -- aucun accès réseau dans l'environnement
-où ce fichier a été écrit. `generate()` a déjà été confirmé fonctionnel par
-l'utilisateur en conditions réelles (session) ; `generate_stream()` suit la
-même API REST documentée d'Ollama (paramètre stream=True du client Python
-officiel `ollama`) mais reste NON vérifié en exécution. À tester réellement
-côté utilisateur.
+Les deux méthodes utilisent le client Python officiel `ollama` (paramètre
+stream=True pour le flux) et ne sont pas couvertes par les tests unitaires,
+qui n'appellent jamais de vrai modèle.
 """
 
 from __future__ import annotations
@@ -55,7 +50,7 @@ class LLMProvider(Protocol):
 
 class OllamaProvider:
     """
-    Implémentation par défaut du MVP (décision révisée AA-5) : LLM local via
+    Implémentation par défaut : LLM local via
     Ollama, aucune clé API, gratuit. Nécessite qu'Ollama tourne en local
     (`ollama serve`, généralement automatique après installation) et que le
     modèle demandé soit déjà téléchargé (`ollama pull <model_name>`).

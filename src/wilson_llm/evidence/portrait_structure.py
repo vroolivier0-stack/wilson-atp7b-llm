@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from wilson_llm.domain import EvidenceItem, FunctionalAnnotationDisplay, InfoPanel, PortraitSection, ResidueContext, SourceReference, UniprotFeatureAnnotation
+from wilson_llm.domain import AlphafoldStructural, ClinVarEvidence, EvidenceItem, FunctionalAnnotationDisplay, InfoPanel, PortraitSection, SourceReference, UniprotFeatureAnnotation
 from wilson_llm.evidence.score_interpretation import PLDDT_HIGH_THRESHOLD, PLDDT_MEDIUM_THRESHOLD, PLDDT_LOW_THRESHOLD
 from wilson_llm.evidence.portrait_observations import _provenance_url
 

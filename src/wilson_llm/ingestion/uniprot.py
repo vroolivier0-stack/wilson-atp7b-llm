@@ -4,15 +4,15 @@ src/wilson_llm/ingestion/uniprot.py
 Parse le JSON UniProt "variation" (atp7b_variants_annotation.json.json,
 2627 features de type VARIANT pour P35670) vers UniprotCuratedVariant.
 
-DÉCOUVERTE IMPORTANTE (session) : ce fichier ne contient AUCUNE feature de
+À NOTER : ce fichier ne contient AUCUNE feature de
 type "Domain"/"Region"/"Topological domain"/"Site" -- uniquement des
 VARIANT. Le nom du dossier ("Fonction biologique_domaines") est trompeur :
 ce fichier n'alimente PAS UniprotFeatureAnnotation (domaines/régions,
-toujours vide faute de source), mais UniprotCuratedVariant ET, de façon
+récupérés depuis l'EBI Proteins API, cf. plus bas), mais UniprotCuratedVariant ET, de façon
 inattendue, une vraie source de LITTÉRATURE -- chaque variant porte ses
 propres références PubMed (champ "association[].evidences[].source").
 
-CORRECTIF CRITIQUE (session, découvert lors du test d'intégration final) :
+CORRECTIF CRITIQUE (découvert lors du test d'intégration) :
 la jointure PAR SEUL rsID était BUGUÉE. Un même rsID peut être partagé par
 PLUSIEURS features UniProt représentant des SUBSTITUTIONS DIFFÉRENTES à la
 même position (site multi-allélique, même piège que celui déjà connu et
@@ -31,7 +31,7 @@ features par rsID (list, pas une seule), et la désambiguïsation se fait en
 comparant le champ "genomicLocation" de chaque candidate (ex.
 "NC_000013.11:g.51958535C>A") aux coordonnées génomiques DÉJÀ CONNUES de
 l'identité résolue (identity.genomic_key.pos/ref/alt, cf.
-evidence/builder.py, build_evidence_for_corpus()) -- la même clé
+evidence/source_builder.py, build_evidence_for_corpus()) -- la même clé
 génomique canonique utilisée partout ailleurs dans le projet pour ce type
 de désambiguïsation, jamais une nouvelle règle inventée.
 
@@ -64,7 +64,7 @@ import json
 import re
 from pathlib import Path
 
-from wilson_llm.domain import IndependenceStatus, UniprotCuratedVariant, UniprotFeatureAnnotation
+from wilson_llm.domain import IndependenceStatus, UniprotCuratedVariant
 
 _INDEPENDENCE_SOURCE_NOTE = (
     "UniProt agrège des xrefs ClinVar/ClinGen/dbSNP -- pas une source "
@@ -148,7 +148,7 @@ def select_uniprot_feature(
     return None  # 0 ou plusieurs correspondances exactes -- jamais un choix arbitraire
 
 
-_EXPERIMENTAL_EVIDENCE_CODE = "ECO:0000269"  # "Experimental evidence" -- Evidence & Conclusion Ontology, confirmé via documentation UniProt/GOA (session)
+_EXPERIMENTAL_EVIDENCE_CODE = "ECO:0000269"  # "Experimental evidence" -- Evidence & Conclusion Ontology, confirmé via la documentation UniProt/GOA
 
 
 def _extract_pubmed_refs(feature: dict) -> tuple[list[str], list[str]]:
@@ -207,13 +207,13 @@ def build_uniprot_curated_variant(feature: dict) -> UniprotCuratedVariant | None
 # ---------------------------------------------------------------------------
 #
 # Le fichier "atp7b_variants_annotation.json.json" du projet ne contient
-# QUE des features VARIANT (confirmé en session, cf. docstring en tête de
+# QUE des features VARIANT (cf. docstring en tête de
 # module) -- aucune annotation de domaine/région n'y existe. Cette section
 # récupère cette information depuis une AUTRE source officielle : l'EBI
 # Proteins API (www.ebi.ac.uk/proteins/api), qui expose les features
 # UniProtKB (Domain/Region/Site/Binding site/etc.) séparément des variants.
 #
-# CONFIRMÉ EN SESSION -- vraie réponse obtenue et inspectée pour P35670
+# CONFIRMÉ SUR UNE VRAIE RÉPONSE de l'API pour P35670
 # (endpoint /proteins/api/features/P35670, format JSON, Accept:application/json).
 # Contenu réel confirmé : 6 domaines HMA (copper-binding, positions 58-124,
 # 143-209, 257-323, 359-425, 488-554, 564-630), 8 hélices transmembranaires
@@ -229,22 +229,10 @@ def build_uniprot_curated_variant(feature: dict) -> UniprotCuratedVariant | None
 # domaine/site fonctionnel (dont VariationID 660018, position 1027, qui
 # touche EXACTEMENT le résidu catalytique).
 #
-# SCHÉMA RÉEL CONFIRMÉ (différent d'une première version corrigée cette
-# session) : begin/end sont des champs STRING DIRECTS sur l'objet feature
+# SCHÉMA RÉEL CONFIRMÉ (différent d'une première version, corrigée depuis) : begin/end sont des champs STRING DIRECTS sur l'objet feature
 # (ex. {"type":"DOMAIN","begin":"58","end":"124"}), jamais imbriqués sous
-# une clé "location". Voir build_feature_annotations() ci-dessous pour le
+# une clé "location". Voir build_feature_annotations() (ingestion/uniprot_domains.py) pour le
 # détail complet du schéma et des cas limites (ex. begin="~" pour un
 # clivage protéolytique de position N-terminale inconnue).
 
 
-_PROTEINS_API_FEATURES_URL = "https://www.ebi.ac.uk/proteins/api/features/{accession}"
-
-# Types de features UniProt considérés comme "fonctionnels" pour le
-# portrait -- exclut délibérément des types purement structuraux déjà
-# couverts par AlphaFold/ConSurf (ex. "HELIX", "STRAND", "TURN").
-_FUNCTIONAL_FEATURE_TYPES = {
-    "DOMAIN", "REGION", "TOPO_DOM", "TRANSMEM", "ACT_SITE",
-    "BINDING", "METAL", "MOTIF", "SITE",
-}
-
-from wilson_llm.ingestion.uniprot_domains import UniprotDomainFetchError, build_feature_annotations, fetch_uniprot_domains
