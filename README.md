@@ -93,6 +93,18 @@ Les tests unitaires (normalisation des variants, ingestion ClinVar, construction
 des preuves) n'ont besoin ni des données réelles ni d'Ollama. Ils sont lancés
 automatiquement par la CI GitHub Actions à chaque push.
 
+## Évaluation du LLM
+
+Un script pose automatiquement **30 questions** (10 variants × 3 types) à un ou
+plusieurs modèles et note chaque réponse avec des règles déterministes, sans LLM juge :
+
+- **citations valides** : chaque fait cite une preuve existante, aucune citation inventée ;
+- **justesse** : la classification ClinVar ou le nombre d'allèles gnomAD attendu figure dans la réponse ;
+- **refus corrects** : face à une question dont la réponse n'est pas dans les preuves, le modèle refuse au lieu d'inventer ;
+- **temps de réponse** par modèle.
+
+Méthode, commandes et résultats : [`benchmarks/`](benchmarks/README.md).
+
 ## Changer de modèle
 
 Le modèle est un simple réglage de `configs/pipeline.yaml` :
