@@ -1,0 +1,44 @@
+services:
+  wilson-api:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.api
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./src:/app/src
+      - ./prompts:/app/prompts
+      - ./configs:/app/configs
+      - ${HOME}/data/wilson_llm/raw:/data/raw:ro
+    environment:
+      WILSON_CLINVAR_CORPUS_PATH: "/data/raw/Variants cliniques (core dataset)"
+      WILSON_GNOMAD_PATH: "/data/raw/gnomAD.csv"
+      WILSON_CONSURF_GRADES_PATH: "/data/raw/ATP7B_Wilson_1_consurf_grades.txt"
+      WILSON_ALPHAFOLD_PDB_PATH: "/data/raw/AF-P35670-F1-model_v6.pdb"
+      WILSON_UNIPROT_JSON_PATH: "/data/raw/atp7b_variants_annotation.json.json"
+      WILSON_ELECTROSTATIC_DX_PATH: "/data/raw/5a4dqywn-pot.dx"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    restart: unless-stopped
+
+  wilson-dashboard:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.dashboard
+    ports:
+      - "8501:8501"
+    volumes:
+      - ./src:/app/src
+    environment:
+      WILSON_API_BASE_URL: "http://wilson-api:8000"
+    depends_on:
+      - wilson-api
+    restart: unless-stopped
+
+  ollama-proxy:
+    image: alpine/socat
+    command: TCP-LISTEN:11434,fork,reuseaddr TCP:host.docker.internal:11434
+    network_mode: "service:wilson-api"
+    depends_on:
+      - wilson-api
+    restart: unless-stopped

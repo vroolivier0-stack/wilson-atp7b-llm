@@ -1,0 +1,32 @@
+# Secrets : ne jamais publier
+.env
+.env.*
+!.env.example
+
+# Python : fichiers compilés et environnements
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# Données et résultats produits localement
+data/*
+!data/README.md
+!data/.gitkeep
+artifacts/
+*.db
+*.sqlite
+*.log
+
+# Éditeurs et système
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*:Zone.Identifier

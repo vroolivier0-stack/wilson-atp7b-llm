@@ -1,0 +1,51 @@
+# configs/pipeline.yaml
+#
+# Configuration FONCTIONNELLE et VERSIONNÉE du pipeline wilson-llm.
+# Contrat obligatoire (cf. src/config.py, PipelineConfig) :
+#   - la section `reference` est requise, aucune valeur par défaut ;
+#   - toute clé inconnue est refusée (extra="forbid") ;
+#   - fichier absent ou vide → erreur explicite au chargement.
+#
+# Ne JAMAIS mettre ici : secrets, chemins personnels, URL de déploiement.
+# Tout cela vit dans .env (cf. .env.example), jamais dans ce fichier versionné.
+
+reference:
+  # Identifiants vérifiés lors de l'audit des données réelles : numérotation
+  # confirmée résidu par résidu identique entre UniProt, ConSurf et AlphaFold
+  # (1..1465), transcripts confirmés dans les fichiers ClinVar (NM_000053.4)
+  # et gnomAD (ENST00000242839.10).
+  uniprot_accession: P35670
+  canonical_protein_length: 1465
+  clinvar_transcript: NM_000053.4
+  gnomad_transcript: ENST00000242839.10
+  # Assembly canonique V1 : ClinVar expose GRCh37 ET GRCh38 -- les futurs
+  # ingestors doivent produire GRCh38 quand les deux existent. Le resolver
+  # ne fait aucun liftover (cf. normalization/variants.py).
+  genomic_assembly: GRCh38
+
+normalization:
+  # Un VariantEvidence sans identité génomique résolue doit-il être rejeté ?
+  # true = cohérent avec "l'identité canonique est génomique, jamais dérivée
+  # de la conséquence protéique" (cf. domain/models.py).
+  require_genomic_key_for_variant_evidence: true
+
+evaluation:
+  benchmark_path: benchmarks/questions.jsonl
+  # Fraction du benchmark jamais utilisée pour itérer les prompts, réservée
+  # à l'évaluation finale (cf. risque Z-5 : sur-ajustement sur un petit set).
+  holdout_fraction: 0.2
+
+llm:
+  # Décision AA-5 révisée (session) : LLM LOCAL GRATUIT par défaut pour le
+  # MVP -- aucune clé API requise. Swappable sans casser le contrat :
+  # generation/provider.py expose un Protocol LLMProvider,
+  # generation/synthesizer.py n'en dépend jamais directement.
+  provider: ollama
+  # llama3.2 (3B) testé en premier : contenu correct après durcissement des
+  # EvidenceItem (interprétations déterministes), mais citations ignorées
+  # malgré consigne renforcée -- is_valid=False, missing_citations.
+  # qwen2.5:7b testé en comparatif : mêmes preuves, 4 identifiants cités
+  # correctement, aucune citation fabriquée -- is_valid=True. Retenu comme
+  # défaut sur cette base réelle, pas une préférence a priori.
+  model_name: qwen2.5:7b
+  temperature: 0.0
