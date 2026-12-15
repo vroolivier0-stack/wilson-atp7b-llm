@@ -84,7 +84,7 @@ def build_physicochemistry_section(pc: PhysicochemicalChange | None, evidence_it
     elif pc.charge_delta < 0:
         clauses.append('introduisant une charge négative' if pc.wild_type.charge_physiological == 0 else 'rendant la charge plus négative')
     if pc.polarity_changed:
-        clauses.append(f'de polarité {_POLARITY_FR.get(pc.mutant.polarity, pc.mutant.polarity)}')
+        clauses.append(f'de nature {_POLARITY_FR.get(pc.mutant.polarity, pc.mutant.polarity)}')
     if pc.hydrophobicity_delta_kd > 0:
         clauses.append('plus hydrophobe')
     elif pc.hydrophobicity_delta_kd < 0:
