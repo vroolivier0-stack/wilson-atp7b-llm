@@ -7,6 +7,9 @@ from urllib.request import Request, urlopen
 from wilson_llm.domain import UniprotFeatureAnnotation
 
 _PROTEINS_API_FEATURES_URL = "https://www.ebi.ac.uk/proteins/api/features/{accession}"
+# Point d'accès principal de la même API : même schéma de features, utilisé
+# en secours quand le premier répond par une erreur passagère (503 observé).
+_PROTEINS_API_ENTRY_URL = "https://www.ebi.ac.uk/proteins/api/proteins/{accession}"
 
 # Types de features UniProt considérés comme "fonctionnels" pour le
 # portrait -- exclut délibérément des types purement structuraux déjà
@@ -27,16 +30,20 @@ def fetch_uniprot_domains(accession: str) -> list[dict]:
     UniprotFeatureAnnotation faite séparément par build_feature_annotations().
     Schéma de réponse documenté dans ingestion/uniprot.py.
     """
-    url = _PROTEINS_API_FEATURES_URL.format(accession=accession)
-    request = Request(url, headers={"Accept": "application/json"})
-
-    try:
-        with urlopen(request, timeout=30) as response:
-            data = json.loads(response.read().decode("utf-8"))
-    except Exception as e:
+    errors = []
+    data = None
+    for template in (_PROTEINS_API_FEATURES_URL, _PROTEINS_API_ENTRY_URL):
+        request = Request(template.format(accession=accession), headers={"Accept": "application/json"})
+        try:
+            with urlopen(request, timeout=30) as response:
+                data = json.loads(response.read().decode("utf-8"))
+            break
+        except (OSError, ValueError) as e:  # erreurs réseau/HTTP (OSError) ou JSON invalide (ValueError)
+            errors.append(f"{request.full_url} : {e}")
+    if data is None:
         raise UniprotDomainFetchError(
-            f"Échec de récupération des domaines UniProt pour {accession} : {e}"
-        ) from e
+            f"Échec de récupération des domaines UniProt pour {accession} : " + " ; ".join(errors)
+        )
 
     features = data.get("features")
     if features is None:
